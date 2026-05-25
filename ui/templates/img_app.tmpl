@@ -1,0 +1,9 @@
+{{ define "header" }}IMG App generator{{ end }}
+{{ define "content" }}
+<form hx-post="/image-app" hx-target="#result" hx-swap="innerHTML">
+<button>Generate</button>
+</form>
+
+<div id="result" class="mt-4"></div>
+{{ end }}
+

@@ -1,0 +1,22 @@
+package main
+
+import (
+
+	"net/http"
+)
+
+func (app *application) routes() http.Handler {
+
+	mux := http.NewServeMux()
+
+	fs := http.FileServer(http.Dir("./ui/static"))
+
+	mux.Handle("/static/", http.StripPrefix("/static/", fs))
+	mux.HandleFunc("/", app.home)
+	mux.HandleFunc("/image-app", app.imgApp)
+	mux.HandleFunc("/online-radio", app.onlineRadio)
+	mux.HandleFunc("/radio-stream", app.onlineRadioStream)
+	mux.HandleFunc("/raiting-app", app.raitingApp)
+
+	return mux
+}
