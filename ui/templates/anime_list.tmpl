@@ -1,0 +1,69 @@
+{{ define "anime_list" }}
+
+<div class="anime-grid">
+
+    {{ range .Data }}
+
+    <div
+        class="anime-card"
+        title="{{ .Synopsis }}"
+    >
+
+        <img
+            src="{{ .Images.JPG.ImageURL }}"
+            alt="{{ .Title }}"
+            class="anime-img"
+        >
+
+        <div class="anime-info">
+
+            <h5>{{ .Title }}</h5>
+
+            <p>
+                {{ .Year }} • {{ .Status }}
+            </p>
+
+            {{ if .Trailer.EmbedURL }}
+
+            <a
+                href="{{ .Trailer.EmbedURL }}"
+                target="_blank"
+                class="btn btn-outline-info btn-sm mt-2"
+            >
+                Watch Trailer
+            </a>
+
+            {{ end }}
+
+        </div>
+
+    </div>
+
+    {{ end }}
+
+</div>
+
+{{ if .Pagination.HasNextPage }}
+
+<div
+    class="text-center mt-4"
+
+    hx-post="/raiting-app?page={{ .NextPage }}"
+    hx-vals='{"genre":"{{ .Genre }}"}'
+
+    hx-trigger="revealed"
+
+    hx-swap="outerHTML"
+>
+
+    <div class="spinner-border text-info" role="status">
+        <span class="visually-hidden">
+            Loading...
+        </span>
+    </div>
+
+</div>
+
+{{ end }}
+
+{{ end }}

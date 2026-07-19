@@ -6,12 +6,14 @@ import (
 	"flag"
 	"log"
 	"os"
+
 )
 
 type application struct {
 	logInfo *log.Logger
 	logError *log.Logger
 }
+
 
 func main() {
 

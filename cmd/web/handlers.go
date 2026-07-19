@@ -6,60 +6,59 @@ import (
 	"net/http"
 	"encoding/base64"
 	"io"
+	"strconv"
 	"github.com/Zelnesh/aniwave2.0/internals/imgapp"
+	"github.com/Zelnesh/aniwave2.0/internals/raitingapp"
 )
 
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
-
-		w.WriteHeader(404)
-		w.Write([]byte("Web page not found..."))
+		http.NotFound(w, r)
 		return
 	}
 
-	tmpl, err := template.ParseFiles("./ui/templates/base.tmpl", "./ui/templates/main.tmpl")
+	tmpl, err := template.ParseFiles(
+		"./ui/templates/base.tmpl",
+		"./ui/templates/main.tmpl",
+	)
 	if err != nil {
-		app.logError.Printf("Failed to parse templates: %v", err)
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
+		app.logError.Printf("template error: %v", err)
+		http.Error(w, "Internal Server Error", 500)
+		return
 	}
 
 	err = tmpl.ExecuteTemplate(w, "base", nil)
 	if err != nil {
-		app.logError.Printf("Failed to render template: %v", err)
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
+		app.logError.Printf("render error: %v", err)
+		http.Error(w, "Internal Server Error", 500)
+		return
 	}
 }
 
 
-func (app *application) imgApp (w http.ResponseWriter, r *http.Request) {
-
+func (app *application) imgApp(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 		case http.MethodGet:
-			app.imgAppGet(w,r)
-
+			app.imgAppGet(w, r)
 		case http.MethodPost:
-			app.imgAppPost(w,r)
-
+			app.imgAppPost(w, r)
 		default:
-			http.Error(w, "Method Not Allowed...", http.StatusMethodNotAllowed)
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 	}
-
 }
 
 
-func (app *application) imgAppGet (w http.ResponseWriter, r *http.Request) {
+func (app *application) imgAppGet(w http.ResponseWriter, r *http.Request) {
 
-	tmpl, err := template.ParseFiles("./ui/templates/base.tmpl", "./ui/templates/img_app.tmpl")
-	if err != nil {
-		app.logError.Printf("Failed to parse template: %v", err)
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
-		return
-	}
+	tmpl, err := template.ParseFiles(
+		"./ui/templates/base.tmpl",
+		"./ui/templates/img_app.tmpl",
+	)
 
 	err = tmpl.ExecuteTemplate(w, "base", nil)
 	if err != nil {
 		app.logError.Printf("Failed to render template: %v", err)
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 }
@@ -68,14 +67,14 @@ func (app *application) imgAppPost(w http.ResponseWriter, r *http.Request) {
 
 	body, contentType, err := imgapp.ImgAppGenerator()
 	if err != nil {
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 	defer body.Close()
 
 	imgBytes, err := io.ReadAll(body)
 	if err != nil {
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 
@@ -90,17 +89,15 @@ func (app *application) imgAppPost(w http.ResponseWriter, r *http.Request) {
 
 func (app *application) onlineRadio(w http.ResponseWriter, r *http.Request) {
 
-	tmpl, err := template.ParseFiles("./ui/templates/base.tmpl", "./ui/templates/radio.tmpl")
-	if err != nil {
-		app.logError.Printf("Failed to parse template: %v", err)
-		http.Error(w, "internal Server Error...", http.StatusInternalServerError)
-		return
-	}
+	tmpl, err := template.ParseFiles(
+		"./ui/templates/base.tmpl",
+		"./ui/templates/radio.tmpl",
+	)
 
 	err = tmpl.ExecuteTemplate(w, "base", nil)
 	if err != nil {
 		app.logError.Printf("Failed to render template: %v", err)
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
 }
@@ -116,58 +113,123 @@ func (app *application) onlineRadioStream(w http.ResponseWriter, r *http.Request
 		http.Error(w, "Radio unavailable", http.StatusInternalServerError)
 		return
 	}
-
 	defer resp.Body.Close()
 
 	w.Header().Set("Content-Type", "audio/mpeg")
-
 	io.Copy(w, resp.Body)
-
 }
 
 func (app *application) raitingApp (w http.ResponseWriter, r *http.Request) {
-
 	switch r.Method {
-
 		case http.MethodGet:
 			app.raitingAppGet(w,r)
-
 		case http.MethodPost:
 			app.raitingAppPost(w,r)
-
 		default:
 			http.Error(w, "Method Not Allowed...", http.StatusMethodNotAllowed)
 	}
 }
 
 
-func (app *application) raitingAppGet (w http.ResponseWriter, r *http.Request) {
+func (app *application) raitingAppGet(w http.ResponseWriter, r *http.Request) {
 
-	tmpl, err := template.ParseFiles("./ui/templates/base.tmpl", "./ui/templates/raiting_app.tmpl")
+	tmpl, err := template.ParseFiles(
+		"./ui/templates/base.tmpl",
+		"./ui/templates/raiting_app.tmpl",
+	)
 	if err != nil {
-		app.logError.Printf("Failed to parse template: %v", err)
-		http.Error(w, "Internal Server Error...", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", 500)
 		return
 	}
 
 	err = tmpl.ExecuteTemplate(w, "base", nil)
 	if err != nil {
-		app.logError.Printf("Failed to render template: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		http.Error(w, "Internal Server Error", 500)
 		return
 	}
-
-
 }
 
 
-func (app *application) raitingAppPost (w http.ResponseWriter, r *http.Request) {
+func (app *application) raitingAppPost(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
 
-	w.Header().Set("Content-Type", "text/html")
+	err := r.ParseForm()
+	if err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
 
-	w.Write([]byte(`
-	<h2 style="color: cyan;">
-	HTMX is working!
-	</h2>
-	`))
+	genre := r.Form.Get("genre")
+
+	pageStr := r.URL.Query().Get("page")
+
+	if pageStr == "" {
+		pageStr = "1"
+	}
+
+	page, err := strconv.Atoi(pageStr)
+	if err != nil {
+		page = 1
+	}
+
+	animeList, err := raitingapp.RaitingApp(genre, page)
+	if err != nil {
+
+		app.logError.Printf(
+			"Failed to fetch anime: %v",
+		      err,
+		)
+
+		http.Error(
+			w,
+	     "Failed to fetch anime",
+	     http.StatusInternalServerError,
+		)
+
+		return
+	}
+
+	tmpl, err := template.ParseFiles(
+		"./ui/templates/anime_list.tmpl",
+	)
+
+	if err != nil {
+
+		app.logError.Printf(
+			"Template parse error: %v",
+		      err,
+		)
+
+		http.Error(
+			w,
+	     "Template error",
+	     http.StatusInternalServerError,
+		)
+
+		return
+	}
+
+	err = tmpl.ExecuteTemplate(
+		w,
+		"anime_list",
+		animeList,
+	)
+
+	if err != nil {
+
+		app.logError.Printf(
+			"Template execute error: %v",
+		      err,
+		)
+
+		http.Error(
+			w,
+	     "Render error",
+	     http.StatusInternalServerError,
+		)
+
+		return
+	}
 }

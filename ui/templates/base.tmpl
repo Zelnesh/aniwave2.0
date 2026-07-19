@@ -224,6 +224,39 @@
         0 0 20px #7df9ff;
 }
 
+.anime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.anime-card {
+    position: relative;
+    background: #111;
+    padding: 10px;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+}
+
+.anime-img {
+    width: 100%;
+    border-radius: 8px;
+}
+
+.anime-card:hover::after {
+    content: attr(title);
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: rgba(0,0,0,0.9);
+    padding: 10px;
+    font-size: 12px;
+    height: 100%;
+    overflow: auto;
+    border-radius: 10px;
+}
+
     </style>
 </head>
 
